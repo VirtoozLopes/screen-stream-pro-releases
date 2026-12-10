@@ -1,0 +1,13 @@
+{
+  "version": "1.1.0",
+  "date": "10/12/2026",
+  "title": "Isolamento Anti-Eco do Discord, Modo Jogo Ultra-Leve e Auto-Update",
+  "changes": [
+    "🛡️ Zero Eco no Discord: Agora as vozes das pessoas na call são bloqueadas automaticamente na live, mantendo todos os outros sons do PC e do jogo normais!",
+    "⚡ Modo Jogo Ultra-Leve: Consumo de CPU reduzido drasticamente (~0% em segundo plano) com codificação de vídeo direto no chip da placa de vídeo (NVENC H.264).",
+    "🎯 Detecção Automática de Call: O programa identifica sozinho o servidor e a call do Discord e posta o convite com 1 clique.",
+    "🔄 Atualizações Automáticas: Avisos simples dentro do aplicativo sempre que uma nova melhoria for lançada."
+  ],
+  "setupUrl": "https://github.com/VirtoozLopes/screen-stream-pro-releases/releases/download/v1.1.0/ScreenStreamPro-Setup-1.1.0.exe",
+  "portableUrl": "https://github.com/VirtoozLopes/screen-stream-pro-releases/releases/download/v1.1.0/ScreenStreamPro-Portable.exe"
+}
