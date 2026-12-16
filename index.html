@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assistir Live • Screen Stream Pro</title>
+  <meta property="og:title" content="🔴 Transmissão ao Vivo • Screen Stream Pro">
+  <meta property="og:description" content="Clique para abrir direto no Screen Stream Pro (1 clique) ou assistir pelo navegador em 60 FPS sem instalar nada.">
+  <meta property="og:image" content="https://virtoozlopes.github.io/screen-stream-pro-releases/icon.png">
+  <meta name="theme-color" content="#5865F2">
+  <link rel="icon" href="icon.png" type="image/png">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #1e1f22;
+      --bg-secondary: #2b2d31;
+      --bg-tertiary: #313338;
+      --bg-floating: #111214;
+      --brand: #5865f2;
+      --brand-hover: #4752c4;
+      --green: #23a55a;
+      --green-hover: #1f9450;
+      --red: #f23f43;
+      --text-normal: #dbdee1;
+      --text-muted: #949ba4;
+      --text-header: #ffffff;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #272a38 0%, #16171a 70%);
+      color: var(--text-normal);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .logo-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: var(--brand);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(88, 101, 242, 0.45);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(242, 63, 67, 0.18);
+      border: 1px solid rgba(242, 63, 67, 0.45);
+      color: #ff8a8d;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin: 0 auto;
+      text-transform: uppercase;
+    }
+
+    .live-pill::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-header);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover { background: var(--green-hover); }
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-header);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #3b3d44; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg-floating);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--brand); }
+
+    .footer-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .footer-note a { color: #949cf7; text-decoration: none; font-weight: 600; }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* Player Fullscreen no Navegador */
+    .player-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-overlay.active { display: flex; }
+
+    .player-overlay video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .hud-pill {
+      background: rgba(17, 18, 20, 0.9);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .player-bar {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 18, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 30px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+
+    .player-bar.hidden { opacity: 0; pointer-events: none; }
+
+    .unmute-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      z-index: 30;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+        <line x1="8" y1="21" x2="16" y2="21"></line>
+        <line x1="12" y1="17" x2="12" y2="21"></line>
+      </svg>
+    </div>
+
+    <div id="livePill" class="live-pill" style="display: none;">Transmissão Ao Vivo</div>
+
+    <h1 id="headline">Screen Stream Pro</h1>
+    <p id="subtitle" class="subtitle">
+      Transmissão de tela estilo Discord em 60 FPS com ultra baixa latência e zero eco.
+    </p>
+
+    <!-- Modo com Room Code na URL -->
+    <div id="roomActionArea" class="btn-stack" style="display: none;">
+      <a id="btnOpenDesktopApp" href="#" class="btn btn-primary">
+        🚀 Abrir no Screen Stream Pro (1 Clique)
+      </a>
+      <button id="btnWatchInBrowser" class="btn btn-success">
+        🌐 Assistir Agora no Navegador (Sem Instalar)
+      </button>
+    </div>
+
+    <!-- Modo sem Room Code (Entrada Manual) -->
+    <div id="manualArea" style="display: none;">
+      <div class="manual-row">
+        <input type="text" id="inputManualRoom" placeholder="DISC-XXXX" maxlength="12">
+        <button id="btnManualWatch" class="btn btn-success" style="width: auto; padding: 10px 18px;">Assistir</button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status-box">
+      Pronto para conectar em alta definição via P2P global.
+    </div>
+
+    <div class="footer-note">
+      Não tem o programa instalado?
+      <a id="downloadSetupLink" href="https://github.com/VirtoozLopes/screen-stream-pro-releases/releases/latest" target="_blank" rel="noopener">
+        Baixar Screen Stream Pro (.exe)
+      </a>
+      para receber avisos automáticos nas calls do Discord!
+    </div>
+  </div>
+
+  <!-- Player Web Fullscreen P2P -->
+  <div id="playerOverlay" class="player-overlay">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <button id="btnUnmutePrompt" class="unmute-btn">🔊 Clique para ativar o áudio</button>
+
+    <div class="hud">
+      <div class="hud-pill" style="background: #f23f43; border-color: transparent;">● AO VIVO</div>
+      <div id="hudHost" class="hud-pill">Screen Stream Pro</div>
+      <div id="hudRes" class="hud-pill">--</div>
+      <div id="hudFps" class="hud-pill">-- FPS</div>
+    </div>
+
+    <div id="playerBar" class="player-bar">
+      <button id="btnToggleMute" class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 0.82rem;">🔊 Som</button>
+      <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="1" style="width: 90px; accent-color: #5865f2; cursor: pointer;">
+      <button id="btnFullscreen" class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 0.82rem;">⛶ Tela Cheia</button>
+      <button id="btnDisconnect" class="btn" style="width: auto; padding: 6px 14px; font-size: 0.82rem; background: #f23f43; color: #fff;">Sair</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawRoom = (params.get('room') || '').trim().toUpperCase();
+      const hostName = (params.get('host') || '').trim();
+      let roomCode = rawRoom ? (rawRoom.startsWith('DISC-') ? rawRoom : `DISC-${rawRoom}`) : '';
+
+      const livePill = document.getElementById('livePill');
+      const headline = document.getElementById('headline');
+      const subtitle = document.getElementById('subtitle');
+      const roomActionArea = document.getElementById('roomActionArea');
+      const manualArea = document.getElementById('manualArea');
+      const btnOpenDesktopApp = document.getElementById('btnOpenDesktopApp');
+      const btnWatchInBrowser = document.getElementById('btnWatchInBrowser');
+      const inputManualRoom = document.getElementById('inputManualRoom');
+      const btnManualWatch = document.getElementById('btnManualWatch');
+      const statusBox = document.getElementById('statusBox');
+      const downloadSetupLink = document.getElementById('downloadSetupLink');
+
+      const playerOverlay = document.getElementById('playerOverlay');
+      const remoteVideo = document.getElementById('remoteVideo');
+      const btnUnmutePrompt = document.getElementById('btnUnmutePrompt');
+      const hudHost = document.getElementById('hudHost');
+      const hudRes = document.getElementById('hudRes');
+      const hudFps = document.getElementById('hudFps');
+      const playerBar = document.getElementById('playerBar');
+      const btnToggleMute = document.getElementById('btnToggleMute');
+      const volumeRange = document.getElementById('volumeRange');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnDisconnect = document.getElementById('btnDisconnect');
+
+      const RTC_CONFIG = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+          { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+          { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+        ],
+        iceCandidatePoolSize: 2
+      };
+
+      let peer = null;
+      let activeCall = null;
+      let statsTimer = null;
+      let hideBarTimer = null;
+
+      // Atualiza link de download com a versão mais recente do version.json
+      fetch('./version.json?t=' + Math.floor(Date.now() / 60000))
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.setupUrl) {
+            downloadSetupLink.href = data.setupUrl;
+            downloadSetupLink.textContent = `Baixar Screen Stream Pro v${data.version} (.exe)`;
+          }
+        })
+        .catch(() => {});
+
+      function setupRoomUI(code) {
+        roomCode = code;
+        const deepLink = `screenstream://join/${roomCode}`;
+        livePill.style.display = 'inline-flex';
+        headline.textContent = hostName
+          ? `${hostName} está ao vivo!`
+          : 'Transmissão ao Vivo Pronta!';
+        subtitle.textContent = 'Se você tem o Screen Stream Pro instalado, ele abrirá sozinho. Caso contrário, clique em Assistir no Navegador abaixo.';
+        btnOpenDesktopApp.href = deepLink;
+        roomActionArea.style.display = 'flex';
+        manualArea.style.display = 'none';
+        hudHost.textContent = hostName ? `${hostName} • Screen Stream Pro` : `Sala ${roomCode}`;
+
+        // Tenta abrir automaticamente o programa nativo em 1 clique
+        statusBox.textContent = 'Tentando abrir automaticamente no aplicativo Screen Stream Pro...';
+        setTimeout(() => {
+          try {
+            window.location.href = deepLink;
+          } catch (_) {}
+          setTimeout(() => {
+            if (!document.hidden && !activeCall) {
+              statusBox.textContent = 'Não abriu o programa? Clique em "Assistir Agora no Navegador" para ver sem instalar nada!';
+            }
+          }, 1800);
+        }, 300);
+      }
+
+      if (roomCode) {
+        setupRoomUI(roomCode);
+      } else {
+        manualArea.style.display = 'block';
+        statusBox.textContent = 'Digite o código da sala ou abra o link enviado no Discord.';
+      }
+
+      function createDummyOfferStream() {
+        const stream = new MediaStream();
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 2;
+          canvas.height = 2;
+          const vTrack = canvas.captureStream(0).getVideoTracks()[0];
+          if (vTrack) {
+            vTrack.enabled = false;
+            stream.addTrack(vTrack);
+          }
+        } catch (_) {}
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          const dest = ctx.createMediaStreamDestination();
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start();
+          const aTrack = dest.stream.getAudioTracks()[0];
+          if (aTrack) {
+            aTrack.enabled = false;
+            stream.addTrack(aTrack);
+          }
+        } catch (_) {}
+
+        return stream;
+      }
+
+      function stopWebPlayer(msg) {
+        if (statsTimer) { clearInterval(statsTimer); statsTimer = null; }
+        if (activeCall) { try { activeCall.close(); } catch (_) {} activeCall = null; }
+        if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+        remoteVideo.srcObject = null;
+        playerOverlay.classList.remove('active');
+        btnUnmutePrompt.style.display = 'none';
+        btnWatchInBrowser.disabled = false;
+        btnWatchInBrowser.textContent = '🌐 Assistir Agora no Navegador (Sem Instalar)';
+        if (msg) statusBox.textContent = msg;
+      }
+
+      function startBrowserStream(targetCode) {
+        if (!targetCode) return;
+        const cleanCode = targetCode.toUpperCase().startsWith('DISC-')
+          ? targetCode.toUpperCase()
+          : `DISC-${targetCode.toUpperCase()}`;
+
+        if (typeof Peer === 'undefined') {
+          statusBox.textContent = 'Erro ao carregar motor P2P. Verifique sua conexão e recarregue a página.';
+          return;
+        }
+
+        btnWatchInBrowser.disabled = true;
+        btnWatchInBrowser.textContent = '⏳ Conectando P2P...';
+        statusBox.textContent = `Conectando à transmissão ${cleanCode}...`;
+
+        const targetPeerId = `screenstream_${cleanCode.toLowerCase()}`;
+        const myId = `ssp_web_${Math.random().toString(36).slice(2, 9)}`;
+
+        if (peer) { try { peer.destroy(); } catch (_) {} }
+        peer = new Peer(myId, { config: RTC_CONFIG, debug: 0 });
+
+        peer.on('open', () => {
+          const dummy = createDummyOfferStream();
+          activeCall = peer.call(targetPeerId, dummy);
+          if (!activeCall) {
+            stopWebPlayer('Não foi possível iniciar a chamada P2P.');
+            return;
+          }
+
+          activeCall.on('stream', (remoteStream) => {
+            statusBox.textContent = 'Conectado! Reproduzindo ao vivo.';
+            remoteVideo.srcObject = remoteStream;
+            remoteVideo.muted = false;
+            remoteVideo.volume = 1;
+            volumeRange.value = 1;
+            playerOverlay.classList.add('active');
+
+            remoteVideo.play().catch(() => {
+              remoteVideo.muted = true;
+              btnUnmutePrompt.style.display = 'inline-flex';
+              remoteVideo.play().catch(() => {});
+            });
+
+            if (statsTimer) clearInterval(statsTimer);
+            statsTimer = setInterval(async () => {
+              if (!activeCall || !activeCall.peerConnection) return;
+              try {
+                const stats = await activeCall.peerConnection.getStats();
+                stats.forEach(r => {
+                  if (r.type === 'inbound-rtp' && r.kind === 'video') {
+                    if (r.framesPerSecond) hudFps.textContent = `${Math.round(r.framesPerSecond)} FPS`;
+                    if (r.frameWidth && r.frameHeight) hudRes.textContent = `${r.frameWidth}x${r.frameHeight}`;
+                  }
+                });
+              } catch (_) {}
+            }, 2000);
+          });
+
+          activeCall.on('close', () => stopWebPlayer('A transmissão foi encerrada pelo streamer.'));
+          activeCall.on('error', () => stopWebPlayer('Não foi possível conectar. Verifique se a transmissão ainda está ativa.'));
+        });
+
+        peer.on('error', (err) => {
+          if (err && err.type === 'peer-unavailable') {
+            stopWebPlayer('Esta transmissão não está mais online (ou o streamer ainda não clicou em Iniciar).');
+          } else {
+            stopWebPlayer('Erro na conexão P2P. Tente novamente em alguns segundos.');
+          }
+        });
+      }
+
+      btnWatchInBrowser.addEventListener('click', () => startBrowserStream(roomCode));
+      btnManualWatch.addEventListener('click', () => {
+        const val = inputManualRoom.value.trim().toUpperCase();
+        if (!val) return;
+        const normalized = val.startsWith('DISC-') ? val : `DISC-${val}`;
+        roomCode = normalized;
+        startBrowserStream(normalized);
+      });
+
+      btnUnmutePrompt.addEventListener('click', () => {
+        remoteVideo.muted = false;
+        btnUnmutePrompt.style.display = 'none';
+        btnToggleMute.textContent = '🔊 Som';
+      });
+
+      btnToggleMute.addEventListener('click', () => {
+        remoteVideo.muted = !remoteVideo.muted;
+        btnToggleMute.textContent = remoteVideo.muted ? '🔇 Mudo' : '🔊 Som';
+      });
+
+      volumeRange.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        remoteVideo.volume = v;
+        remoteVideo.muted = v === 0;
+        btnToggleMute.textContent = remoteVideo.muted ? '🔇 Mudo' : '🔊 Som';
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          playerOverlay.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      btnDisconnect.addEventListener('click', () => stopWebPlayer('Você saiu da transmissão.'));
+
+      function showBarTemporarily() {
+        playerBar.classList.remove('hidden');
+        clearTimeout(hideBarTimer);
+        hideBarTimer = setTimeout(() => {
+          if (playerOverlay.classList.contains('active')) {
+            playerBar.classList.add('hidden');
+          }
+        }, 3000);
+      }
+
+      playerOverlay.addEventListener('mousemove', showBarTemporarily);
+      playerOverlay.addEventListener('mousedown', showBarTemporarily);
+    })();
+  </script>
+</body>
+</html>
